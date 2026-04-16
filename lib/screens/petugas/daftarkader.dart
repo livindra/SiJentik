@@ -14,7 +14,7 @@ class _DaftarKaderPageState extends State<DaftarKaderPage> {
   List<dynamic> kaderList = [];
   bool isLoading = true;
 
-  final String baseUrl = "http://192.168.1.6:8000/api";
+  final String baseUrl="http://192.168.0.63:8000/api";
 
   @override
   void initState() {

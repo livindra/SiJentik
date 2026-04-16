@@ -15,7 +15,7 @@ class _VerifikasiKaderPageState extends State<VerifikasiKaderPage> {
   List kaderList = [];
   bool isLoadingList = false;
 
-  static const String baseUrl = 'http://192.168.1.6:8000/api';
+  static const String baseUrl="http://192.168.0.63:8000/api";
 
   @override
   void initState() {

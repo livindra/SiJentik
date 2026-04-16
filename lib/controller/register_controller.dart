@@ -25,7 +25,7 @@ class RegisterKaderController extends ChangeNotifier {
   bool isLoading = false;
 
   /// GANTI DENGAN URL API LARAVEL ANDA
-  final String baseUrl = "http://192.168.1.6:8000/api/register";
+  final String baseUrl="http://192.168.0.63:8000/api/register";
 
   void togglePassword() {
     obscurePassword = !obscurePassword;

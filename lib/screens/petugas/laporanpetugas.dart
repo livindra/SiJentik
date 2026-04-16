@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:intl/intl.dart';
+import 'package:sijentik/component/app_theme.dart';
 
 class LaporanPetugasPage extends StatefulWidget {
   const LaporanPetugasPage({super.key});
@@ -11,7 +12,7 @@ class LaporanPetugasPage extends StatefulWidget {
 }
 
 class _LaporanPetugasPageState extends State<LaporanPetugasPage> {
-  static const String baseUrl = 'http://192.168.1.6:8000/api';
+  static const String baseUrl = 'http://192.168.0.63:8000/api';
 
   List<dynamic> laporanList = [];
   bool isLoading = false;
@@ -217,8 +218,15 @@ class _LaporanPetugasPageState extends State<LaporanPetugasPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Laporan Petugas'),
-        backgroundColor: Colors.blue,
+        title: const Text(
+          'Laporan Petugas',
+          style: TextStyle(
+            fontWeight: FontWeight.bold,
+            color: Colors.white,
+          ),
+        ),
+        centerTitle: true,
+        backgroundColor: AppColors.button,
       ),
       body: Column(
         children: [
@@ -237,6 +245,13 @@ class _LaporanPetugasPageState extends State<LaporanPetugasPage> {
                   child: ChoiceChip(
                     label: Text(status),
                     selected: _filterStatus == status,
+                    selectedColor: AppColors.button,
+                    checkmarkColor: AppColors.white,
+                    labelStyle: TextStyle(
+                      color:
+                          _filterStatus == status ? AppColors.white : null,
+                      fontWeight: FontWeight.w600,
+                    ),
                     onSelected: (_) {
                       setState(() {
                         _filterStatus = status;
@@ -381,7 +396,7 @@ class _LaporanPetugasPageState extends State<LaporanPetugasPage> {
             Expanded(
               child: ElevatedButton.icon(
                 onPressed: () => showUpdateDialog(lap, 'diterima'),
-                icon: const Icon(Icons.check),
+                icon: const Icon(Icons.check, color: Colors.white),
                 label: const Text("Terima"),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.green,

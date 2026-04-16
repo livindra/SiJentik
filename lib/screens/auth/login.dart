@@ -25,7 +25,7 @@ class _LoginPageState extends State<LoginPage> {
   bool obscurePassword = true;
   bool isLoading = false;
 
-  static const String baseUrl = 'http://192.168.1.6:8000/api/login';
+  static const String baseUrl="http://192.168.0.63:8000/api/login";
 
   @override
   void dispose() {
@@ -216,6 +216,19 @@ class _LoginPageState extends State<LoginPage> {
                             decoration: InputDecoration(
                               hintText: 'email@gmail.com',
                               prefixIcon: const Icon(Icons.email_outlined),
+                              enabledBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(8),
+                                borderSide: BorderSide(
+                                  color: AppColors.button.withOpacity(0.45),
+                                ),
+                              ),
+                              focusedBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(8),
+                                borderSide: const BorderSide(
+                                  color: AppColors.button,
+                                  width: 2,
+                                ),
+                              ),
                               border: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(8),
                               ),
@@ -257,11 +270,38 @@ class _LoginPageState extends State<LoginPage> {
                                   });
                                 },
                               ),
+                              enabledBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(8),
+                                borderSide: BorderSide(
+                                  color: AppColors.button.withOpacity(0.45),
+                                ),
+                              ),
+                              focusedBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(8),
+                                borderSide: const BorderSide(
+                                  color: AppColors.button,
+                                  width: 2,
+                                ),
+                              ),
                               border: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(8),
                               ),
                             ),
                             onSubmitted: (_) => _login(),
+                          ),
+
+                          Align(
+                            alignment: Alignment.centerRight,
+                            child: TextButton(
+                              onPressed: _navigateToForgotPassword,
+                              child: const Text(
+                                'Lupa kata sandi?',
+                                style: TextStyle(
+                                  color: Color.fromARGB(255, 239, 53, 71),
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
                           ),
 
                           const SizedBox(height: 25),
@@ -283,6 +323,7 @@ class _LoginPageState extends State<LoginPage> {
                                       style: TextStyle(
                                         fontSize: 17,
                                         fontWeight: FontWeight.bold,
+                                        color: Colors.white,
                                       ),
                                     ),
                             ),
@@ -345,6 +386,16 @@ class _LoginPageState extends State<LoginPage> {
     Navigator.push(
       context,
       MaterialPageRoute(builder: (context) => const RegisterKaderPage()),
+    );
+  }
+
+  void _navigateToForgotPassword() {
+    FocusScope.of(context).unfocus();
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => const LupaKataSandiEmailPage(),
+      ),
     );
   }
 }

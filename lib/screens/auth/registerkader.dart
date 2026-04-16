@@ -62,7 +62,7 @@ class _RegisterKaderPageState extends State<RegisterKaderPage> {
                     width: double.infinity,
                     padding: EdgeInsets.only(
                       top: MediaQuery.of(context).padding.top + 20,
-                      bottom: 30,
+                      bottom: 10,
                       left: 24,
                       right: 24,
                     ),
@@ -117,7 +117,7 @@ class _RegisterKaderPageState extends State<RegisterKaderPage> {
                   ),
 
                   Padding(
-                    padding: const EdgeInsets.only(top: 20, bottom: 10),
+                    padding: const EdgeInsets.only(top: 0, bottom: 0),
                     child: Image.asset(
                       'assets/images/logo.png',
                       width: 160,

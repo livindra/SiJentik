@@ -23,9 +23,9 @@ class _BuatKataSandiBaruPageState extends State<BuatKataSandiBaruPage> {
   bool obscureConfirmPassword = true;
 
   // Android Emulator: 10.0.2.2
-  // HP Fisik: ganti dengan IP laptop, misalnya 192.168.1.8
+  // HP Fisik: ganti dengan IP laptop, misalnya 192.168.0.63
   static const String resetPasswordUrl =
-      'http://192.168.1.6:8000/api/reset-password';
+      'http://192.168.0.63:8000/api/reset-password';
 
   @override
   void dispose() {

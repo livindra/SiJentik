@@ -3,7 +3,7 @@ import 'package:http/http.dart' as http;
 
 class KaderService {
 
-  final String baseUrl = "http://192.168.1.6:8000/api";
+  final String baseUrl="http://192.168.0.63:8000/api";
 
   Future<bool> approveKader(int id) async {
     try {

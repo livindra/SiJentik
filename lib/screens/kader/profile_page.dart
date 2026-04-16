@@ -25,7 +25,7 @@ class _ProfilePageState extends State<ProfilePage> {
   // ==========================
   Future getProfile() async {
     final response = await http.get(
-      Uri.parse("http://192.168.1.6:8000/api/profile"),
+      Uri.parse("http://192.168.0.63:8000/api/profile"),
       headers: {"Accept": "application/json"},
     );
 
@@ -65,7 +65,7 @@ class _ProfilePageState extends State<ProfilePage> {
   Future uploadPhoto() async {
     var request = http.MultipartRequest(
       "POST",
-      Uri.parse("http://192.168.1.6:8000/api/upload-photo"),
+      Uri.parse("http://192.168.0.63:8000/api/upload-photo"),
     );
 
     request.headers['Accept'] = 'application/json';

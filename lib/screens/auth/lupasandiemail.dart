@@ -16,8 +16,8 @@ class _LupaKataSandiEmailPageState extends State<LupaKataSandiEmailPage> {
 
   // Ganti sesuai device yang dipakai
   // Android Emulator: 10.0.2.2
-  // HP Fisik: pakai IP laptop, misalnya 192.168.1.8
-  static const String requestOtpUrl = 'http://192.168.1.6:8000/api/RequestOtp';
+  // HP Fisik: pakai IP laptop, misalnya 192.168.0.63
+  static const String requestOtpUrl = 'http://192.168.0.63:8000/api/RequestOtp';
 
   @override
   void dispose() {

@@ -3,7 +3,7 @@ import 'package:http/http.dart' as http;
 import 'package:flutter/foundation.dart';
 
 class DashboardService {
-  static const String baseUrl = "http://192.168.1.6:8000/api";
+  static const String baseUrl="http://192.168.0.63:8000/api";
   // kalau pakai HP asli ganti ke IP laptop, misalnya:
   // static const String baseUrl = "http://192.168.1.8:8000/api";
 
