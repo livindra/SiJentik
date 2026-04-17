@@ -1,5 +1,5 @@
 import 'dart:convert';
-import 'dart:io';
+import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:image_picker/image_picker.dart';
@@ -17,46 +17,84 @@ class ProfilePage extends StatefulWidget {
 
 class _ProfilePageState extends State<ProfilePage> {
   Map<String, dynamic>? user;
-  XFile? _imageFile;
+  Uint8List? _imageBytes;
+  bool _isProfileImageError = false;
   final ImagePicker _picker = ImagePicker();
 
   bool isLoading = true;
 
+  String? get _profileImageUrl {
+    final photo = user?['profile_photo'];
+
+    if (photo == null) return null;
+    print("Profile photo path: $baseImageurl$photo");
+    return baseImageurl + photo;
+  }
+
+  void _showMessage(String message) {
+    if (!mounted) return;
+
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
+  }
+
   // ==========================
   // GET PROFILE
   // ==========================
-  Future getProfile() async {
-    final prefs = await SharedPreferences.getInstance();
-    final userId = prefs.getInt('id');
+  Future<void> getProfile() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final userId = prefs.getInt('id');
 
-    if (userId == null || userId <= 0) {
+      if (userId == null || userId <= 0) {
+        if (!mounted) return;
+
+        setState(() {
+          isLoading = false;
+        });
+        print("User ID tidak valid di local storage");
+        return;
+      }
+
+      final response = await http.get(
+        Uri.parse(
+          "$baseUrl/profile",
+        ).replace(queryParameters: {'user_id': userId.toString()}),
+        headers: {"Accept": "application/json"},
+      );
+
+      print(response.statusCode);
+      print(response.body);
+      print("Users id: ${user?['id']}");
+
+      if (response.statusCode == 200) {
+        final data = jsonDecode(response.body);
+
+        if (!mounted) return;
+
+        setState(() {
+          user = data['user'];
+          isLoading = false;
+          _isProfileImageError = false;
+        });
+      } else {
+        print("Error API");
+
+        if (!mounted) return;
+
+        setState(() {
+          isLoading = false;
+        });
+      }
+    } catch (error) {
+      print('Gagal mengambil profile: $error');
+
+      if (!mounted) return;
+
       setState(() {
         isLoading = false;
       });
-      print("User ID tidak valid di local storage");
-      return;
-    }
-
-    final response = await http.get(
-      Uri.parse("$baseUrl/profile").replace(
-        queryParameters: {'user_id': userId.toString()},
-      ),
-      headers: {"Accept": "application/json"},
-    );
-
-    print(response.statusCode);
-    print(response.body);
-    print("Users id: ${user?['id']}");
-
-    if (response.statusCode == 200) {
-      final data = jsonDecode(response.body);
-
-      setState(() {
-        user = data['user'];
-        isLoading = false;
-      });
-    } else {
-      print("Error API");
     }
   }
 
@@ -67,38 +105,75 @@ class _ProfilePageState extends State<ProfilePage> {
     final XFile? picked = await _picker.pickImage(source: ImageSource.gallery);
 
     if (picked != null) {
+      final bytes = await picked.readAsBytes();
+
+      if (!mounted) return;
+
       setState(() {
-        _imageFile = picked;
+        _imageBytes = bytes;
+        _isProfileImageError = false;
       });
 
-      uploadPhoto();
+      await uploadPhoto(picked, bytes);
     }
   }
 
   // ==========================
   // UPLOAD PHOTO
   // ==========================
-  Future uploadPhoto() async {
-    var request = http.MultipartRequest(
-      "POST",
-      Uri.parse("$baseUrl/upload-photo"),
-    );
+  Future<void> uploadPhoto(XFile pickedFile, Uint8List bytes) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final userId =
+          prefs.getInt('id') ?? int.tryParse(user?['id'].toString() ?? '');
 
-    request.headers['Accept'] = 'application/json';
+      if (userId == null || userId <= 0) {
+        debugPrint('Upload foto gagal: user_id tidak valid ($userId)');
+        _showMessage('User ID tidak valid, silakan login ulang');
+        return;
+      }
 
-    request.fields['user_id'] = user!['id'].toString();
+      var request = http.MultipartRequest(
+        "POST",
+        Uri.parse("$baseUrl/upload-photo"),
+      );
+      print("upload image base url: $baseUrl/upload-photo");
+      request.headers['Accept'] = 'application/json';
 
-    request.files.add(
-      await http.MultipartFile.fromPath('profile_photo', _imageFile!.path),
-    );
+      request.fields['user_id'] = userId.toString();
 
-    var response = await request.send();
+      request.files.add(
+        http.MultipartFile.fromBytes(
+          'profile_photo',
+          bytes,
+          filename: pickedFile.name,
+        ),
+      );
 
-    if (response.statusCode == 200) {
-      setState(() {
-        _imageFile = null; // reset biar ambil dari server
-      });
-      getProfile();
+      final response = await request.send();
+      final responseBody = await response.stream.bytesToString();
+
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        if (!mounted) return;
+
+        setState(() {
+          _imageBytes = null;
+          _isProfileImageError = false;
+        });
+        await getProfile();
+        _showMessage('Foto profil berhasil diperbarui');
+      } else {
+        debugPrint(
+          'Upload foto gagal: status=${response.statusCode}, body=$responseBody',
+        );
+        _showMessage(
+          responseBody.isNotEmpty ? responseBody : 'Gagal upload foto profil',
+        );
+      }
+    } catch (error, stackTrace) {
+      debugPrint('Upload foto exception: $error');
+      debugPrintStack(stackTrace: stackTrace);
+      _showMessage('Upload foto gagal: $error');
     }
   }
 
@@ -142,16 +217,24 @@ class _ProfilePageState extends State<ProfilePage> {
                 CircleAvatar(
                   radius: 60,
                   backgroundColor: Colors.white,
-                  backgroundImage: _imageFile != null
-                      ? FileImage(File(_imageFile!.path))
-                      : user!['photo_url'] != null
-                          // 🔥 CACHE BUSTER DI SINI
-                          ? NetworkImage(
-                              user!['photo_url'] +
-                                  "?t=${DateTime.now().millisecondsSinceEpoch}",
-                            )
-                          : null,
-                  child: user!['photo_url'] == null && _imageFile == null
+                  backgroundImage: _imageBytes != null
+                      ? MemoryImage(_imageBytes!)
+                      : (_profileImageUrl != null && !_isProfileImageError)
+                      ? NetworkImage('$_profileImageUrl')
+                      : null,
+                  onBackgroundImageError: (exception, stackTrace) {
+                    debugPrint(
+                      'Gagal load foto profil: url=$_profileImageUrl, error=$exception',
+                    );
+                    if (!_isProfileImageError && mounted) {
+                      setState(() {
+                        _isProfileImageError = true;
+                      });
+                    }
+                  },
+                  child:
+                      (_profileImageUrl == null || _isProfileImageError) &&
+                          _imageBytes == null
                       ? const Icon(Icons.person, size: 60)
                       : null,
                 ),
