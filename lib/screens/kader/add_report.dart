@@ -30,7 +30,6 @@ class _AddReportPageState extends State<AddReportPage> {
   bool isLoading = false;
 
   final ImagePicker picker = ImagePicker();
-  static const String baseUrl="http://192.168.0.63:8000/api";
 
   Future<void> simpanLaporan() async {
     if (judulController.text.trim().isEmpty) {

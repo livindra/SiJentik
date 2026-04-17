@@ -3,8 +3,10 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:image_picker/image_picker.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sijentik/component/app_theme.dart';
 import 'package:sijentik/screens/auth/login.dart';
+import 'package:sijentik/api/api.dart';
 
 class ProfilePage extends StatefulWidget {
   const ProfilePage({super.key});
@@ -24,13 +26,27 @@ class _ProfilePageState extends State<ProfilePage> {
   // GET PROFILE
   // ==========================
   Future getProfile() async {
+    final prefs = await SharedPreferences.getInstance();
+    final userId = prefs.getInt('id');
+
+    if (userId == null || userId <= 0) {
+      setState(() {
+        isLoading = false;
+      });
+      print("User ID tidak valid di local storage");
+      return;
+    }
+
     final response = await http.get(
-      Uri.parse("http://192.168.0.63:8000/api/profile"),
+      Uri.parse("$baseUrl/profile").replace(
+        queryParameters: {'user_id': userId.toString()},
+      ),
       headers: {"Accept": "application/json"},
     );
 
     print(response.statusCode);
     print(response.body);
+    print("Users id: ${user?['id']}");
 
     if (response.statusCode == 200) {
       final data = jsonDecode(response.body);
@@ -65,7 +81,7 @@ class _ProfilePageState extends State<ProfilePage> {
   Future uploadPhoto() async {
     var request = http.MultipartRequest(
       "POST",
-      Uri.parse("http://192.168.0.63:8000/api/upload-photo"),
+      Uri.parse("$baseUrl/upload-photo"),
     );
 
     request.headers['Accept'] = 'application/json';

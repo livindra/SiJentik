@@ -13,7 +13,6 @@ class LaporanPetugasPage extends StatefulWidget {
 }
 
 class _LaporanPetugasPageState extends State<LaporanPetugasPage> {
-  static const String baseUrl = 'http://192.168.0.63:8000/api';
 
   List<dynamic> laporanList = [];
   bool isLoading = false;

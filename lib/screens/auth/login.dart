@@ -25,7 +25,6 @@ class _LoginPageState extends State<LoginPage> {
 
   bool obscurePassword = true;
   bool isLoading = false;
-  static const String baseUrl="http://192.168.0.63:8000/api/login";
   @override
   void dispose() {
     emailController.dispose();

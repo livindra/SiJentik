@@ -16,7 +16,6 @@ class _VerifikasiKaderPageState extends State<VerifikasiKaderPage> {
   List kaderList = [];
   bool isLoadingList = false;
 
-  static const String baseUrl="http://192.168.0.63:8000/api";
   @override
   void initState() {
     super.initState();
@@ -31,7 +30,7 @@ class _VerifikasiKaderPageState extends State<VerifikasiKaderPage> {
 
     try {
       final response = await http.get(
-        Uri.parse("${Api.baseUrl}/kader/pending"),
+        Uri.parse("${baseUrl}/kader/pending"),
         headers: {'Accept': 'application/json'},
       );
 

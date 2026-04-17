@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:sijentik/models/report_model.dart';
 import 'detail_history_page.dart';
+import 'package:sijentik/api/api.dart';
 
 class HistoryPage extends StatefulWidget {
   const HistoryPage({super.key});
@@ -20,7 +21,6 @@ class _HistoryPageState extends State<HistoryPage> {
 
   bool isLoading = true;
 
-  final String apiUrl = "http://192.168.0.63:8000/api/laporan";
 
   @override
   void initState() {
@@ -31,9 +31,9 @@ class _HistoryPageState extends State<HistoryPage> {
   Future<void> fetchReports() async {
     try {
       print("===== FETCH REPORTS =====");
-      print("API URL: $apiUrl");
+      print("API URL: $baseUrl/laporan");
 
-      final response = await http.get(Uri.parse(apiUrl));
+      final response = await http.get(Uri.parse("$baseUrl/laporan"));
 
       print("STATUS CODE: ${response.statusCode}");
       print("RESPONSE BODY:");
